@@ -1,0 +1,12 @@
+[
+  {
+    "id": "order-1",
+    "productId": "prod-1",
+    "sellerId": "user-seller-1",
+    "customerId": "user-customer-1",
+    "designUrl": "https://placehold.co/1200x800/f8fafc/0f172a?text=Custom+Design",
+    "status": "pending",
+    "createdAt": "2026-04-22T00:00:00.000Z",
+    "updatedAt": "2026-04-22T00:00:00.000Z"
+  }
+]

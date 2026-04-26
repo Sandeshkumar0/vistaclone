@@ -1,0 +1,29 @@
+[
+  {
+    "id": "user-admin-1",
+    "name": "Platform Admin",
+    "email": "admin@printmarketplace.com",
+    "password": "$2b$10$vSNGsWzbyxahS89iNnPMBOpO.CUgSiUG6zoBXtH9qLdy5Cbk2xve.",
+    "role": "admin",
+    "createdAt": "2026-04-22T00:00:00.000Z",
+    "updatedAt": "2026-04-22T00:00:00.000Z"
+  },
+  {
+    "id": "user-seller-1",
+    "name": "Demo Seller",
+    "email": "seller@printmarketplace.com",
+    "password": "$2b$10$vSNGsWzbyxahS89iNnPMBOpO.CUgSiUG6zoBXtH9qLdy5Cbk2xve.",
+    "role": "seller",
+    "createdAt": "2026-04-22T00:00:00.000Z",
+    "updatedAt": "2026-04-22T00:00:00.000Z"
+  },
+  {
+    "id": "user-customer-1",
+    "name": "Demo Customer",
+    "email": "customer@printmarketplace.com",
+    "password": "$2b$10$vSNGsWzbyxahS89iNnPMBOpO.CUgSiUG6zoBXtH9qLdy5Cbk2xve.",
+    "role": "customer",
+    "createdAt": "2026-04-22T00:00:00.000Z",
+    "updatedAt": "2026-04-22T00:00:00.000Z"
+  }
+]

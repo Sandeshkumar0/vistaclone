@@ -1,0 +1,19 @@
+# Environment
+.env
+**/.env
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+*.err.log
+*.out.log
+
+# Build outputs
+dist/
+build/
+coverage/
+
+# Editor
+.vscode/

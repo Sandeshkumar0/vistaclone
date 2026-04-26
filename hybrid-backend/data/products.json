@@ -1,0 +1,12 @@
+[
+  {
+    "id": "prod-1",
+    "title": "Standard Visiting Card",
+    "price": 200,
+    "description": "Clean and professional visiting cards for business branding.",
+    "imageUrl": "https://placehold.co/1200x800/f8fafc/0f172a?text=Visiting+Card",
+    "sellerId": "user-seller-1",
+    "createdAt": "2026-04-22T00:00:00.000Z",
+    "updatedAt": "2026-04-22T00:00:00.000Z"
+  }
+]

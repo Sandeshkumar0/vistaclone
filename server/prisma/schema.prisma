@@ -1,0 +1,330 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id              String          @id @default(cuid())
+  name            String
+  email           String          @unique
+  password        String
+  role            UserRole        @default(CUSTOMER)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  carts           Cart?
+  designs         Design[]
+  purchaseOrders  Order[]         @relation("CustomerOrders")
+  salesOrders     Order[]         @relation("SellerOrders")
+  createdProducts Product[]       @relation("ProductCreatedBy")
+  soldProducts    Product[]       @relation("ProductSeller")
+  uploadedAssets  UploadedAsset[]
+  wishlists       Wishlist[]
+  productShapes   ProductShape[]  @relation("ShapeCreatedBy")
+  paperFinishes   PaperFinish[]   @relation("FinishCreatedBy")
+  cornerOptions   CornerOption[]  @relation("CornerCreatedBy")
+  deliveryOptions DeliveryOption[] @relation("DeliveryCreatedBy")
+  productTemplates ProductTemplate[] @relation("TemplateCreatedBy")
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+  productShapes ProductShape[]
+}
+
+model Product {
+  id            String           @id @default(cuid())
+  title         String
+  slug          String           @unique
+  description   String
+  aiDescription String?
+  highlights    Json?
+  specs         Json?
+  basePrice     Decimal          @db.Decimal(10, 2)
+  categoryId    String
+  shapeId       String?
+  thumbnail     String?
+  mockupImage   String?
+  sellerId      String?
+  customizable  Boolean          @default(true)
+  status        ProductStatus    @default(ACTIVE)
+  createdById   String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  cartItems     CartItem[]       @relation("ProductCartItems")
+  designs       Design[]         @relation("ProductDesignProduct")
+  orders        Order[]
+  wishlists     Wishlist[]
+  pricingTiers  PricingTier[]
+  templates     ProductTemplate[]
+  deliveryOptions DeliveryOption[]
+  category      Category         @relation(fields: [categoryId], references: [id])
+  shape         ProductShape?    @relation(fields: [shapeId], references: [id])
+  createdBy     User?            @relation("ProductCreatedBy", fields: [createdById], references: [id])
+  seller        User?            @relation("ProductSeller", fields: [sellerId], references: [id])
+  images        ProductImage[]
+  variants      ProductVariant[]
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  url       String
+  alt       String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductVariant {
+  id         String     @id @default(cuid())
+  productId  String
+  label      String
+  sku        String?
+  priceDelta Decimal    @default(0) @db.Decimal(10, 2)
+  sortOrder  Int        @default(0)
+  isDefault  Boolean    @default(false)
+  createdAt  DateTime   @default(now())
+  cartItems  CartItem[]
+  product    Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Design {
+  id           String     @id @default(cuid())
+  userId       String
+  productId    String
+  name         String
+  canvasJson   Json
+  previewImage String?
+  side         DesignSide @default(FRONT)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  cartItems    CartItem[]
+  product      Product    @relation("ProductDesignProduct", fields: [productId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders       Order[]
+}
+
+model UploadedAsset {
+  id        String   @id @default(cuid())
+  userId    String
+  fileName  String
+  fileUrl   String
+  mimeType  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  status    CartStatus @default(ACTIVE)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+}
+
+model CartItem {
+  id              String          @id @default(cuid())
+  cartId          String
+  productId       String
+  quantity        Int             @default(1)
+  variantId       String?
+  designId        String?
+  unitPrice       Decimal         @db.Decimal(10, 2)
+  calculatedPrice Decimal         @db.Decimal(10, 2)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  cart            Cart            @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  design          Design?         @relation(fields: [designId], references: [id])
+  product         Product         @relation("ProductCartItems", fields: [productId], references: [id], onDelete: Cascade)
+  variant         ProductVariant? @relation(fields: [variantId], references: [id])
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  customerId      String
+  sellerId        String
+  productId       String
+  designId        String?
+  designJson      Json?
+  previewImage    String?
+  quantity        Int         @default(1)
+  unitPrice       Decimal     @db.Decimal(10, 2)
+  totalAmount     Decimal     @db.Decimal(10, 2)
+  status          OrderStatus @default(PENDING)
+  paymentProvider String?
+  paymentStatus   String      @default("PENDING")
+  shippingName    String
+  shippingEmail   String
+  shippingPhone   String
+  shippingAddress Json
+  notes           String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  customer        User        @relation("CustomerOrders", fields: [customerId], references: [id], onDelete: Cascade)
+  design          Design?     @relation(fields: [designId], references: [id])
+  product         Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  seller          User        @relation("SellerOrders", fields: [sellerId], references: [id], onDelete: Cascade)
+}
+
+// ====== NEW MODELS FOR VISTAPRINTCLONE ======
+
+model ProductShape {
+  id          String   @id @default(cuid())
+  categoryId  String
+  name        String
+  slug        String
+  description String?
+  thumbnail   String?
+  sortOrder   Int      @default(0)
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category    Category         @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdBy   User?            @relation("ShapeCreatedBy", fields: [createdById], references: [id])
+  products    Product[]
+  templates   ProductTemplate[]
+
+  @@unique([categoryId, slug])
+}
+
+model PricingTier {
+  id        String  @id @default(cuid())
+  productId String
+  quantity  Int     // 100, 250, 500, etc.
+  price     Decimal @db.Decimal(10, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, quantity])
+}
+
+model DeliveryOption {
+  id              String   @id @default(cuid())
+  productId       String?
+  categoryId      String?
+  name            String   // "Standard", "Same Day Delivery"
+  description     String?
+  estimatedDays   Int      // 5, 1, 0, etc.
+  cities          String[] // ["Mumbai", "Bengaluru", "Delhi"]
+  createdById     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  product   Product?  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdBy User?     @relation("DeliveryCreatedBy", fields: [createdById], references: [id])
+}
+
+model PaperFinish {
+  id          String   @id @default(cuid())
+  productId   String?
+  categoryId  String?
+  name        String   // "Glossy", "Matte", "Premium"
+  slug        String
+  description String?
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy User? @relation("FinishCreatedBy", fields: [createdById], references: [id])
+  templates ProductTemplate[]
+
+  @@unique([categoryId, slug])
+}
+
+model CornerOption {
+  id          String   @id @default(cuid())
+  productId   String?
+  categoryId  String?
+  name        String   // "Square", "Rounded", "Leaf", "Oval"
+  slug        String
+  description String?
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy User? @relation("CornerCreatedBy", fields: [createdById], references: [id])
+
+  @@unique([categoryId, slug])
+}
+
+model ProductTemplate {
+  id              String   @id @default(cuid())
+  productId       String
+  shapeId         String
+  finishId        String?
+  name            String
+  thumbnailUrl    String   // preview image
+  previewUrl      String?
+  fabricJson      Json?    // Fabric.js canvas JSON
+  colorVariants   String[] // Color variant names if applicable
+  sortOrder       Int      @default(0)
+  createdById     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  product   Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  shape     ProductShape @relation(fields: [shapeId], references: [id], onDelete: Cascade)
+  finish    PaperFinish? @relation(fields: [finishId], references: [id], onDelete: SetNull)
+  createdBy User?        @relation("TemplateCreatedBy", fields: [createdById], references: [id])
+}
+
+model Wishlist {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+}
+
+enum UserRole {
+  ADMIN
+  SELLER
+  SUBSELLER
+  CUSTOMER
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum CartStatus {
+  ACTIVE
+  CHECKOUT_READY
+  COMPLETED
+  ABANDONED
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  COMPLETED
+  CANCELLED
+}
+
+enum DesignSide {
+  FRONT
+  BACK
+}
