@@ -1,6 +1,6 @@
 # Custom Print Platform
 
-Week 1 MVP for a modern custom printing platform inspired by the workflow of platforms like Vistaprint, but with a distinct, minimal UI and a clean scalable codebase.
+A storefront prototype for browsing print products and configuring orders, with separate client and server packages.
 
 ## Week 1 Scope
 
